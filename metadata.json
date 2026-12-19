@@ -1,0 +1,6 @@
+{
+  "name": "Forticise API Tester",
+  "description": "Free, local-first REST API testing client by Forticise. Execute HTTP requests, manage collections and environments, inspect responses, generate code snippets, and import or export Postman v2.1 collections with zero account required.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

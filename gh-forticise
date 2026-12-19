@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# GitHub CLI extension entrypoint (gh forticise)
+# Resolves symlinks so it works whether installed via `gh extension install` or run locally.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Error: Node.js 18+ is required to run gh forticise." >&2
+  exit 1
+fi
+
+BUNDLE="$SCRIPT_DIR/dist-cli/forticise.mjs"
+if [ -f "$BUNDLE" ]; then
+  exec node "$BUNDLE" "$@"
+fi
+
+# Fallback when running directly from source without building dist-cli first
+if [ -x "$SCRIPT_DIR/node_modules/.bin/tsx" ]; then
+  exec "$SCRIPT_DIR/node_modules/.bin/tsx" "$SCRIPT_DIR/src/cli/index.ts" "$@"
+fi
+
+echo "Building Forticise CLI bundle..." >&2
+(cd "$SCRIPT_DIR" && npm run build:cli --silent)
+exec node "$BUNDLE" "$@"
